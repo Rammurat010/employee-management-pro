@@ -1,1 +1,34 @@
-<p>employee-add works!</p>
+<div class="form-container">
+  <h2>Add Employee</h2>
+
+  <form [formGroup]="employeeForm" (ngSubmit)="submit()">
+    <input placeholder="Name" formControlName="name" />
+    <input placeholder="Email" formControlName="email" />
+    <input placeholder="Phone" formControlName="phone" />
+
+    <select formControlName="department">
+      <option value="">Select Department</option>
+      <option value="IT">IT</option>
+      <option value="HR">HR</option>
+      <option value="Finance">Finance</option>
+      <option value="Sales">Sales</option>
+    </select>
+
+    <input placeholder="Designation" formControlName="designation" />
+
+    <input type="number" placeholder="Salary" formControlName="salary" />
+
+    <input type="date" formControlName="joining_date" />
+
+    <select formControlName="status">
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+
+    <p *ngIf="error" class="error">{{ error }}</p>
+
+    <button type="submit" [disabled]="loading">
+      {{ loading ? "Saving..." : "Add Employee" }}
+    </button>
+  </form>
+</div>
