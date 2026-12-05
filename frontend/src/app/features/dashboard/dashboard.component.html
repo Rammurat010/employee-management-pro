@@ -1,1 +1,128 @@
-<p>dashboard works!</p>
+<div class="dashboard">
+  <div class="header">
+    <div>
+      <h2>Employee Dashboard</h2>
+      <p>Overview of your organization</p>
+    </div>
+
+    <button (click)="loadDashboard()">Refresh</button>
+  </div>
+
+  @if (loading) {
+    <p>Loading dashboard...</p>
+  }
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+    <button (click)="loadDashboard()">Retry</button>
+  }
+
+  @if (dashboard; as d) {
+    <div class="cards">
+      <div class="card">
+        <h3>Total Employees</h3>
+        <h1>{{ d.totalEmployees }}</h1>
+      </div>
+
+      <div class="card">
+        <h3>Active Employees</h3>
+        <h1>{{ d.activeEmployees }}</h1>
+      </div>
+
+      <div class="card">
+        <h3>Inactive Employees</h3>
+        <h1>{{ d.inactiveEmployees }}</h1>
+      </div>
+
+      <div class="card">
+        <h3>Total Departments</h3>
+        <h1>{{ d.totalDepartments }}</h1>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Department-wise Employees</h3>
+
+      @for (item of d.departmentStats; track item.department) {
+        <div class="department">
+          <div class="department-info">
+            <span>{{ item.department }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+
+          <div class="progress">
+            <div
+              class="progress-fill"
+              [style.width.%]="getDepartmentWidth(item.count)"
+            ></div>
+          </div>
+        </div>
+      } @empty {
+        <p>No department data available.</p>
+      }
+    </div>
+
+    <div class="section">
+      <h3>Salary Statistics</h3>
+
+      <div class="salary-grid">
+        <div class="salary-card">
+          <span>Total Salary</span>
+          <h2>{{ d.salaryStats.totalSalary | currency: "INR" }}</h2>
+        </div>
+
+        <div class="salary-card">
+          <span>Average Salary</span>
+          <h2>{{ d.salaryStats.averageSalary | currency: "INR" }}</h2>
+        </div>
+
+        <div class="salary-card">
+          <span>Minimum Salary</span>
+          <h2>{{ d.salaryStats.minimumSalary | currency: "INR" }}</h2>
+        </div>
+
+        <div class="salary-card">
+          <span>Maximum Salary</span>
+          <h2>{{ d.salaryStats.maximumSalary | currency: "INR" }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="header">
+        <h3>Latest 5 Employees</h3>
+        <a routerLink="/employees">View All</a>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (emp of d.latestEmployees; track emp.id) {
+            <tr>
+              <td>{{ emp.name }}</td>
+              <td>{{ emp.email }}</td>
+              <td>{{ emp.department }}</td>
+              <td>{{ emp.status }}</td>
+              <td>
+                <a [routerLink]="['/employees/details', emp.id]"> View </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No employees found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

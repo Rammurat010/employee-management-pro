@@ -1,9 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+import { DashboardStats } from '../models/dashboard';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DashboardService {
+  private http = inject(HttpClient);
 
-  constructor() { }
+  private apiUrl = 'http://localhost:5000/api/dashboard';
+
+  getDashboard() {
+    return this.http.get<DashboardStats>(this.apiUrl);
+  }
 }
