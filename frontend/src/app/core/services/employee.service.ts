@@ -1,54 +1,31 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Employee } from '../models/employee';
 
-import { API_URL } from './api.config';
-import { Employee, EmployeeResponse } from '../models/employee.model';
-
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class EmployeeService {
-  private api = `${API_URL}/employees`;
+  private apiUrl = 'http://localhost:5000/api/employees';
 
   constructor(private http: HttpClient) {}
 
-  getEmployees(
-    page: number,
-    limit: number,
-    search: string,
-    department: string,
-    status: string,
-  ): Observable<EmployeeResponse> {
-    let params = new HttpParams()
-      .set('page', page)
-      .set('limit', limit)
-      .set('search', search);
-
-    if (department) {
-      params = params.set('department', department);
-    }
-
-    if (status) {
-      params = params.set('status', status);
-    }
-
-    return this.http.get<EmployeeResponse>(this.api, { params });
+  getEmployees(): Observable<any> {
+    return this.http.get(this.apiUrl);
   }
 
-  getEmployeeById(id: number) {
-    return this.http.get<Employee>(`${this.api}/${id}`);
+  getEmployee(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/${id}`);
   }
 
-  addEmployee(data: Partial<Employee>) {
-    return this.http.post(this.api, data);
+  createEmployee(employee: Employee): Observable<any> {
+    return this.http.post(this.apiUrl, employee);
   }
 
-  updateEmployee(id: number, data: Partial<Employee>) {
-    return this.http.put(`${this.api}/${id}`, data);
+  updateEmployee(id: number, employee: Employee): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}`, employee);
   }
 
-  deleteEmployee(id: number) {
-    return this.http.delete(`${this.api}/${id}`);
+  deleteEmployee(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
   }
 }

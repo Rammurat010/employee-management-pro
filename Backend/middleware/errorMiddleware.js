@@ -1,21 +1,9 @@
-const errorMiddleware = (err, req, res, next) => {
-  console.error(err);
+const { sendResponse } = require("../utils/response");
 
-  if (res.headersSent) {
-    return next(err);
-  }
-
-  if (err.code === "ER_DUP_ENTRY") {
-    return res.status(409).json({
-      success: false,
-      message: "Email already exists",
-    });
-  }
-
-  res.status(err.statusCode || 500).json({
-    success: false,
-    message: err.statusCode ? err.message : "Internal Server Error",
-  });
+const errorHandler = (err, req, res, next) => {
+  console.error(err.stack);
+  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  sendResponse(res, statusCode, false, err.message || "Internal Server Error");
 };
 
-module.exports = errorMiddleware;
+module.exports = errorHandler;

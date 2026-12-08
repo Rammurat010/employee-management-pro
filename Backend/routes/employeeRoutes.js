@@ -1,34 +1,27 @@
 const express = require("express");
 const router = express.Router();
-
-const controller = require("../controllers/employeeController");
-
-const { authenticate, authorize } = require("../middleware/authMiddleware");
-
+const {
+  createEmployee,
+  getEmployees,
+  getEmployeeById,
+  updateEmployee,
+  deleteEmployee,
+} = require("../controllers/employeeController");
 const validateEmployee = require("../middleware/validateEmployee");
-const validateId = require("../middleware/validateId");
+const { protect, adminOnly } = require("../middleware/authMiddleware");
 
-// All employee APIs require login
-router.use(authenticate);
+// All employee routes require authentication
+router.use(protect);
 
-// GET all employees
-router.get("/", controller.getAllEmployees);
+router
+  .route("/")
+  .get(getEmployees)
+  .post(adminOnly, validateEmployee, createEmployee); // Only Admin can create
 
-// GET single employee
-router.get("/:id", validateId, controller.getEmployeeById);
-
-// CREATE employee
-router.post("/", validateEmployee, controller.createEmployee);
-
-// UPDATE employee
-router.put("/:id", validateId, validateEmployee, controller.updateEmployee);
-
-// DELETE employee - ADMIN ONLY
-router.delete(
-  "/:id",
-  authorize("admin"),
-  validateId,
-  controller.deleteEmployee,
-);
+router
+  .route("/:id")
+  .get(getEmployeeById)
+  .put(adminOnly, validateEmployee, updateEmployee) // Only Admin can update
+  .delete(adminOnly, deleteEmployee); // Only Admin can delete
 
 module.exports = router;

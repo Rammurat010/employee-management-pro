@@ -6,7 +6,13 @@ export interface User {
 }
 
 export interface AuthResponse {
+  success: boolean;
   message: string;
-  token: string;
-  user: User;
+  data: {
+    id: number;
+    name: string;
+    email: string;
+    role: 'admin' | 'employee';
+    token: string;
+  };
 }

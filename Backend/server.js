@@ -4,40 +4,31 @@ require("dotenv").config();
 
 const authRoutes = require("./routes/authRoutes");
 const employeeRoutes = require("./routes/employeeRoutes");
-const errorMiddleware = require("./middleware/errorMiddleware");
+const errorHandler = require("./middleware/errorMiddleware");
+const { sendResponse } = require("./utils/response");
 
 const app = express();
 
-if (!process.env.JWT_SECRET) {
-  throw new Error("JWT_SECRET is missing in .env");
-}
-
+// Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json()); // Parses incoming JSON payloads
 
-// Home API
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Employee Management API Running",
-  });
-});
-
-// Authentication APIs
+// Routes
 app.use("/api/auth", authRoutes);
-
-// Protected Employee APIs
 app.use("/api/employees", employeeRoutes);
 
-// 404 API
-app.use((req, res, next) => {
-  const error = new Error("API route not found");
-  error.statusCode = 404;
-  next(error);
+// Base route for health check
+app.get("/", (req, res) => {
+  sendResponse(res, 200, true, "Employee Management API is running");
 });
 
-// Centralized Error Handler
-app.use(errorMiddleware);
+// 404 Handler
+app.use((req, res, next) => {
+  sendResponse(res, 404, false, "Route not found");
+});
+
+// Global Error Handler
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

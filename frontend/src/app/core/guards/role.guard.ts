@@ -1,17 +1,15 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { Router, CanActivateFn } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const roleGuard: CanActivateFn = (route) => {
+export const roleGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const user = authService.getCurrentUser();
-  const allowedRoles = route.data['roles'] as string[];
-
-  if (user && allowedRoles.includes(user.role)) {
+  if (authService.getUserRole() === 'admin') {
     return true;
   }
-
-  return router.createUrlTree(['/employees']);
+  // If not admin, redirect to employee list or dashboard
+  router.navigate(['/employees']);
+  return false;
 };

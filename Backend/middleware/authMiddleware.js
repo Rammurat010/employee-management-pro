@@ -1,63 +1,34 @@
-const validateRegister = (req, res, next) => {
-  const { name, email, password } = req.body;
+const jwt = require("jsonwebtoken");
+const { sendResponse } = require("../utils/response");
 
-  const errors = [];
-
-  if (!name || typeof name !== "string" || !name.trim()) {
-    errors.push("Name is required");
-  }
-
+const protect = (req, res, next) => {
+  let token;
   if (
-    !email ||
-    typeof email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    req.headers.authorization &&
+    req.headers.authorization.startsWith("Bearer")
   ) {
-    errors.push("Valid email is required");
+    token = req.headers.authorization.split(" ")[1];
   }
 
-  if (
-    !password ||
-    typeof password !== "string" ||
-    password.length < 8 ||
-    password.length > 72
-  ) {
-    errors.push("Password must be 8 to 72 characters");
+  if (!token) {
+    return sendResponse(res, 401, false, "Not authorized, no token");
   }
 
-  if (errors.length) {
-    return res.status(400).json({
-      success: false,
-      errors,
-    });
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded; // Contains id, role
+    next();
+  } catch (error) {
+    return sendResponse(res, 401, false, "Not authorized, token failed");
   }
-
-  req.body.name = name.trim();
-  req.body.email = email.trim().toLowerCase();
-
-  next();
 };
 
-const validateLogin = (req, res, next) => {
-  const { email, password } = req.body;
-
-  if (
-    typeof email !== "string" ||
-    !email.trim() ||
-    typeof password !== "string" ||
-    !password.length
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Email and password are required",
-    });
+const adminOnly = (req, res, next) => {
+  if (req.user && req.user.role === "admin") {
+    next();
+  } else {
+    return sendResponse(res, 403, false, "Not authorized as an admin");
   }
-
-  req.body.email = email.trim().toLowerCase();
-
-  next();
 };
 
-module.exports = {
-  validateRegister,
-  validateLogin,
-};
+module.exports = { protect, adminOnly };

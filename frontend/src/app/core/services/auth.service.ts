@@ -1,60 +1,64 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { AuthResponse, User } from '../models/user';
+import { Router } from '@angular/router';
 
-import { User, AuthResponse } from '../models/user';
-
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private apiUrl = 'http://localhost:5000/api/auth';
+  private currentUserSubject = new BehaviorSubject<User | null>(
+    this.getUserFromStorage(),
+  );
+  currentUser$ = this.currentUserSubject.asObservable();
 
-  private userSubject = new BehaviorSubject<User | null>(this.getStoredUser());
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+  ) {}
 
-  user$ = this.userSubject.asObservable();
-
-  constructor(private http: HttpClient) {}
-
-  private getStoredUser(): User | null {
-    const user = localStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
+  login(credentials: any): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/login`, credentials)
+      .pipe(
+        tap((res) => {
+          if (res.success) {
+            localStorage.setItem('token', res.data.token);
+            const user: User = {
+              id: res.data.id,
+              name: res.data.name,
+              email: res.data.email,
+              role: res.data.role,
+            };
+            localStorage.setItem('user', JSON.stringify(user));
+            this.currentUserSubject.next(user);
+          }
+        }),
+      );
   }
 
-  login(data: { email: string; password: string }) {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, data).pipe(
-      tap((response) => {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('user', JSON.stringify(response.user));
-
-        this.userSubject.next(response.user);
-      }),
-    );
+  register(data: any): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, data);
   }
 
-  register(data: any) {
-    return this.http.post(`${this.apiUrl}/register`, data);
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    this.currentUserSubject.next(null);
+    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
     return localStorage.getItem('token');
   }
 
-  getUser(): User | null {
-    return this.userSubject.value;
+  getUserRole(): string | null {
+    const user = this.getUserFromStorage();
+    return user ? user.role : null;
   }
 
-  isLoggedIn(): boolean {
-    return !!this.getToken();
-  }
-
-  logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    this.userSubject.next(null);
-  }
-
-  isAdmin(): boolean {
-    return this.getUser()?.role === 'admin';
+  private getUserFromStorage(): User | null {
+    const userStr = localStorage.getItem('user');
+    return userStr ? JSON.parse(userStr) : null;
   }
 }

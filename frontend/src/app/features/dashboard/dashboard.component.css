@@ -1,99 +1,83 @@
-.dashboard {
-  padding: 25px;
-  background: #f5f7fb;
+.dashboard-layout {
+  display: flex;
   min-height: 100vh;
 }
-
-.header {
+.sidebar {
+  width: 250px;
+  background: #1f2937;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 40px;
+  color: #818cf8;
+  text-align: center;
+}
+nav a {
+  display: block;
+  padding: 12px 16px;
+  color: #d1d5db;
+  text-decoration: none;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  transition: 0.2s;
+}
+nav a:hover,
+nav a.active {
+  background: #374151;
+  color: white;
+}
+.logout-btn {
+  margin-top: auto;
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.main-content {
+  flex: 1;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  background: white;
+  padding: 20px 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
 }
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+h1 {
+  font-size: 20px;
+  color: #111827;
 }
-
-.card,
-.section,
-.salary-card {
+.user-info {
+  color: #4b5563;
+  font-size: 14px;
+}
+.content-area {
+  padding: 40px;
+}
+.welcome-card {
   background: white;
-  padding: 20px;
-  border-radius: 10px;
-  margin-bottom: 20px;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border-left: 5px solid #4f46e5;
 }
-
-.card h1 {
-  color: #2563eb;
+.welcome-card h2 {
+  margin-bottom: 10px;
+  color: #111827;
 }
-
-.section {
-  margin-top: 20px;
-}
-
-.department {
-  margin: 15px 0;
-}
-
-.department-info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 7px;
-}
-
-.progress {
-  height: 10px;
-  background: #e5e7eb;
-  border-radius: 10px;
-}
-
-.progress-fill {
-  height: 10px;
-  background: #2563eb;
-  border-radius: 10px;
-}
-
-.salary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: white;
-}
-
-th,
-td {
-  padding: 12px;
-  border-bottom: 1px solid #ddd;
-  text-align: left;
-}
-
-button {
-  padding: 10px 16px;
-  cursor: pointer;
-}
-
-.error {
-  color: red;
-}
-
-@media (max-width: 800px) {
-  .cards,
-  .salary-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 500px) {
-  .cards,
-  .salary-grid {
-    grid-template-columns: 1fr;
-  }
+.welcome-card p {
+  color: #6b7280;
+  line-height: 1.6;
 }

@@ -1,146 +1,131 @@
-const Employee = require("../models/employeeModel");
+const db = require("../config/db");
+const { sendResponse } = require("../utils/response");
 
-// GET ALL EMPLOYEES
-const getAllEmployees = async (req, res, next) => {
+// @desc    Create new employee
+exports.createEmployee = async (req, res, next) => {
   try {
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 10);
-    const search = String(req.query.search ?? "").trim();
-    const department = String(req.query.department ?? "").trim();
-    const status = String(req.query.status ?? "").trim();
-
-    if (
-      !Number.isSafeInteger(page) ||
-      page < 1 ||
-      !Number.isSafeInteger(limit) ||
-      limit < 1 ||
-      limit > 100
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Page must be positive and limit must be between 1 and 100",
-      });
-    }
-
-    if (
-      search.length > 100 ||
-      department.length > 100 ||
-      !["", "Active", "Inactive"].includes(status)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid search or filter values",
-      });
-    }
-
-    const result = await Employee.getAllEmployees({
-      page,
-      limit,
-      search,
+    const {
+      name,
+      email,
+      phone,
       department,
+      designation,
+      salary,
+      joining_date,
       status,
-    });
+    } = req.body;
 
-    res.status(200).json({
-      success: true,
-      message: "Employees fetched successfully",
-      data: result.employees,
-      pagination: {
-        totalRecords: result.total,
-        currentPage: page,
-        totalPages: Math.ceil(result.total / limit),
-        limit,
-      },
+    const [result] = await db.query(
+      `INSERT INTO employees (name, email, phone, department, designation, salary, joining_date, status) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name,
+        email,
+        phone,
+        department,
+        designation,
+        salary,
+        joining_date,
+        status,
+      ],
+    );
+
+    sendResponse(res, 201, true, "Employee created successfully", {
+      id: result.insertId,
+      ...req.body,
     });
   } catch (error) {
     next(error);
   }
 };
 
-// GET SINGLE EMPLOYEE
-const getEmployeeById = async (req, res, next) => {
+// @desc    Get all employees
+exports.getEmployees = async (req, res, next) => {
   try {
-    const employee = await Employee.getEmployeeById(req.params.id);
+    const [employees] = await db.query(
+      "SELECT * FROM employees ORDER BY created_at DESC",
+    );
+    sendResponse(res, 200, true, "Employees fetched successfully", employees);
+  } catch (error) {
+    next(error);
+  }
+};
 
-    if (!employee) {
-      return res.status(404).json({
-        success: false,
-        message: "Employee not found",
-      });
+// @desc    Get single employee
+exports.getEmployeeById = async (req, res, next) => {
+  try {
+    const [employees] = await db.query("SELECT * FROM employees WHERE id = ?", [
+      req.params.id,
+    ]);
+
+    if (employees.length === 0) {
+      return sendResponse(res, 404, false, "Employee not found");
     }
 
-    res.status(200).json({
-      success: true,
-      data: employee,
-    });
+    sendResponse(res, 200, true, "Employee fetched successfully", employees[0]);
   } catch (error) {
     next(error);
   }
 };
 
-// CREATE EMPLOYEE
-const createEmployee = async (req, res, next) => {
+// @desc    Update employee
+exports.updateEmployee = async (req, res, next) => {
   try {
-    const id = await Employee.createEmployee(req.body);
+    const { id } = req.params;
+    const {
+      name,
+      email,
+      phone,
+      department,
+      designation,
+      salary,
+      joining_date,
+      status,
+    } = req.body;
 
-    res.status(201).json({
-      success: true,
-      message: "Employee created successfully",
-      data: { id },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+    const [result] = await db.query(
+      `UPDATE employees 
+             SET name=?, email=?, phone=?, department=?, designation=?, salary=?, joining_date=?, status=? 
+             WHERE id=?`,
+      [
+        name,
+        email,
+        phone,
+        department,
+        designation,
+        salary,
+        joining_date,
+        status,
+        id,
+      ],
+    );
 
-// UPDATE EMPLOYEE
-const updateEmployee = async (req, res, next) => {
-  try {
-    const employee = await Employee.getEmployeeById(req.params.id);
-
-    if (!employee) {
-      return res.status(404).json({
-        success: false,
-        message: "Employee not found",
-      });
+    if (result.affectedRows === 0) {
+      return sendResponse(res, 404, false, "Employee not found");
     }
 
-    await Employee.updateEmployee(req.params.id, req.body);
-
-    res.status(200).json({
-      success: true,
-      message: "Employee updated successfully",
+    sendResponse(res, 200, true, "Employee updated successfully", {
+      id,
+      ...req.body,
     });
   } catch (error) {
     next(error);
   }
 };
 
-// DELETE EMPLOYEE
-const deleteEmployee = async (req, res, next) => {
+// @desc    Delete employee
+exports.deleteEmployee = async (req, res, next) => {
   try {
-    const result = await Employee.deleteEmployee(req.params.id);
+    const [result] = await db.query("DELETE FROM employees WHERE id = ?", [
+      req.params.id,
+    ]);
 
-    if (!result) {
-      return res.status(404).json({
-        success: false,
-        message: "Employee not found",
-      });
+    if (result.affectedRows === 0) {
+      return sendResponse(res, 404, false, "Employee not found");
     }
 
-    res.status(200).json({
-      success: true,
-      message: "Employee deleted successfully",
-    });
+    sendResponse(res, 200, true, "Employee deleted successfully");
   } catch (error) {
     next(error);
   }
-};
-
-module.exports = {
-  getAllEmployees,
-  getEmployeeById,
-  createEmployee,
-  updateEmployee,
-  deleteEmployee,
 };
