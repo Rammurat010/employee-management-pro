@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = 'http://localhost:5000/api/auth';
+  private apiUrl = 'http://localhost:5001/api/auth';
   private currentUserSubject = new BehaviorSubject<User | null>(
     this.getUserFromStorage(),
   );
