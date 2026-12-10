@@ -1,55 +1,68 @@
-<div class="dashboard">
-  <div class="header">
-    <div>
-      <h2>Employee Dashboard</h2>
-      <p>Overview of your organization</p>
-    </div>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">EMS</div>
+    <nav>
+      <a routerLink="/dashboard" class="active">Dashboard</a>
+      <a routerLink="/employees">Employees</a>
+      <a *ngIf="isAdmin" routerLink="/employees/add">Add Employee</a>
+    </nav>
+    <button class="logout" (click)="logout()">Logout</button>
+  </aside>
 
-    <button (click)="loadDashboard()">Refresh</button>
-  </div>
+  <!-- Main -->
+  <main class="main">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h2>Employee Dashboard</h2>
+        <p class="muted">
+          Welcome, <strong>{{ userName }}</strong> ({{ role }})
+        </p>
+      </div>
+      <button class="btn" (click)="loadDashboard()">Refresh</button>
+    </header>
 
-  @if (loading) {
-    <p>Loading dashboard...</p>
-  }
+    <!-- Loading -->
+    <p *ngIf="loading" class="info">Loading dashboard...</p>
 
-  @if (error) {
-    <p class="error">{{ error }}</p>
-    <button (click)="loadDashboard()">Retry</button>
-  }
+    <!-- Error -->
+    <p *ngIf="error" class="alert error">
+      {{ error }}
+      <button class="btn small" (click)="loadDashboard()">Retry</button>
+    </p>
 
-  @if (dashboard; as d) {
-    <div class="cards">
-      <div class="card">
-        <h3>Total Employees</h3>
-        <h1>{{ d.totalEmployees }}</h1>
+    <!-- Content -->
+    <ng-container *ngIf="dashboard as d">
+      <!-- Stat cards -->
+      <div class="cards">
+        <div class="card">
+          <h3>Total Employees</h3>
+          <h1>{{ d.totalEmployees }}</h1>
+        </div>
+        <div class="card">
+          <h3>Active Employees</h3>
+          <h1>{{ d.activeEmployees }}</h1>
+        </div>
+        <div class="card">
+          <h3>Inactive Employees</h3>
+          <h1>{{ d.inactiveEmployees }}</h1>
+        </div>
+        <div class="card">
+          <h3>Departments</h3>
+          <h1>{{ d.totalDepartments }}</h1>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>Active Employees</h3>
-        <h1>{{ d.activeEmployees }}</h1>
-      </div>
+      <!-- Department stats -->
+      <section class="section">
+        <h3>Department-wise Employees</h3>
 
-      <div class="card">
-        <h3>Inactive Employees</h3>
-        <h1>{{ d.inactiveEmployees }}</h1>
-      </div>
-
-      <div class="card">
-        <h3>Total Departments</h3>
-        <h1>{{ d.totalDepartments }}</h1>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3>Department-wise Employees</h3>
-
-      @for (item of d.departmentStats; track item.department) {
-        <div class="department">
-          <div class="department-info">
+        <div class="dept-row" *ngFor="let item of d.departmentStats">
+          <div class="dept-info">
             <span>{{ item.department }}</span>
             <strong>{{ item.count }}</strong>
           </div>
-
           <div class="progress">
             <div
               class="progress-fill"
@@ -57,72 +70,72 @@
             ></div>
           </div>
         </div>
-      } @empty {
-        <p>No department data available.</p>
-      }
-    </div>
+        <p *ngIf="!d.departmentStats?.length" class="info">
+          No department data available.
+        </p>
+      </section>
 
-    <div class="section">
-      <h3>Salary Statistics</h3>
+      <!-- Salary stats -->
+      <section class="section">
+        <h3>Salary Statistics</h3>
+        <div class="salary-grid">
+          <div class="salary-card">
+            <span>Total Salary</span>
+            <h2>{{ d.salaryStats.totalSalary | currency: "INR" }}</h2>
+          </div>
+          <div class="salary-card">
+            <span>Average Salary</span>
+            <h2>{{ d.salaryStats.averageSalary | currency: "INR" }}</h2>
+          </div>
+          <div class="salary-card">
+            <span>Minimum Salary</span>
+            <h2>{{ d.salaryStats.minimumSalary | currency: "INR" }}</h2>
+          </div>
+          <div class="salary-card">
+            <span>Maximum Salary</span>
+            <h2>{{ d.salaryStats.maximumSalary | currency: "INR" }}</h2>
+          </div>
+        </div>
+      </section>
 
-      <div class="salary-grid">
-        <div class="salary-card">
-          <span>Total Salary</span>
-          <h2>{{ d.salaryStats.totalSalary | currency: "INR" }}</h2>
+      <!-- Latest employees -->
+      <section class="section">
+        <div class="section-head">
+          <h3>Latest 5 Employees</h3>
+          <a routerLink="/employees" class="btn small">View All →</a>
         </div>
 
-        <div class="salary-card">
-          <span>Average Salary</span>
-          <h2>{{ d.salaryStats.averageSalary | currency: "INR" }}</h2>
-        </div>
-
-        <div class="salary-card">
-          <span>Minimum Salary</span>
-          <h2>{{ d.salaryStats.minimumSalary | currency: "INR" }}</h2>
-        </div>
-
-        <div class="salary-card">
-          <span>Maximum Salary</span>
-          <h2>{{ d.salaryStats.maximumSalary | currency: "INR" }}</h2>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="header">
-        <h3>Latest 5 Employees</h3>
-        <a routerLink="/employees">View All</a>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Department</th>
-            <th>Status</th>
-            <th>Details</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (emp of d.latestEmployees; track emp.id) {
+        <table>
+          <thead>
             <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let emp of d.latestEmployees">
               <td>{{ emp.name }}</td>
               <td>{{ emp.email }}</td>
               <td>{{ emp.department }}</td>
               <td>{{ emp.status }}</td>
               <td>
-                <a [routerLink]="['/employees/details', emp.id]"> View </a>
+                <a
+                  [routerLink]="['/employees/details', emp.id]"
+                  class="btn small"
+                >
+                  View
+                </a>
               </td>
             </tr>
-          } @empty {
-            <tr>
-              <td colspan="5">No employees found.</td>
+            <tr *ngIf="!d.latestEmployees?.length">
+              <td colspan="5" class="info">No employees found.</td>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+          </tbody>
+        </table>
+      </section>
+    </ng-container>
+  </main>
 </div>

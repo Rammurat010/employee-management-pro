@@ -1,34 +1,137 @@
-<div class="form-container">
-  <h2>Add Employee</h2>
+<div class="page">
+  <!-- Top bar with nav -->
+  <div class="top-bar">
+    <div class="left">
+      <a routerLink="/dashboard" class="btn back">← Dashboard</a>
+      <a routerLink="/employees" class="btn back">← List</a>
+      <h2>Add Employee</h2>
+    </div>
+  </div>
 
-  <form [formGroup]="employeeForm" (ngSubmit)="submit()">
-    <input placeholder="Name" formControlName="name" />
-    <input placeholder="Email" formControlName="email" />
-    <input placeholder="Phone" formControlName="phone" />
+  <!-- Form -->
+  <form [formGroup]="empForm" (ngSubmit)="onSubmit()" class="form">
+    <div class="grid">
+      <!-- Name -->
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" formControlName="name" />
+        <small
+          *ngIf="empForm.get('name')?.invalid && empForm.get('name')?.touched"
+          class="error-text"
+        >
+          Name is required
+        </small>
+      </div>
 
-    <select formControlName="department">
-      <option value="">Select Department</option>
-      <option value="IT">IT</option>
-      <option value="HR">HR</option>
-      <option value="Finance">Finance</option>
-      <option value="Sales">Sales</option>
-    </select>
+      <!-- Email -->
+      <div class="field">
+        <label>Email</label>
+        <input type="email" formControlName="email" />
+        <small
+          *ngIf="empForm.get('email')?.invalid && empForm.get('email')?.touched"
+          class="error-text"
+        >
+          Valid email is required
+        </small>
+      </div>
 
-    <input placeholder="Designation" formControlName="designation" />
+      <!-- Phone -->
+      <div class="field">
+        <label>Phone</label>
+        <input type="text" formControlName="phone" />
+        <small
+          *ngIf="empForm.get('phone')?.invalid && empForm.get('phone')?.touched"
+          class="error-text"
+        >
+          Phone is required
+        </small>
+      </div>
 
-    <input type="number" placeholder="Salary" formControlName="salary" />
+      <!-- Department -->
+      <div class="field">
+        <label>Department</label>
+        <select formControlName="department">
+          <option value="">Select Department</option>
+          <option value="IT">IT</option>
+          <option value="HR">HR</option>
+          <option value="Finance">Finance</option>
+          <option value="Sales">Sales</option>
+        </select>
+        <small
+          *ngIf="
+            empForm.get('department')?.invalid &&
+            empForm.get('department')?.touched
+          "
+          class="error-text"
+        >
+          Department is required
+        </small>
+      </div>
 
-    <input type="date" formControlName="joining_date" />
+      <!-- Designation -->
+      <div class="field">
+        <label>Designation</label>
+        <input type="text" formControlName="designation" />
+        <small
+          *ngIf="
+            empForm.get('designation')?.invalid &&
+            empForm.get('designation')?.touched
+          "
+          class="error-text"
+        >
+          Designation is required
+        </small>
+      </div>
 
-    <select formControlName="status">
-      <option value="Active">Active</option>
-      <option value="Inactive">Inactive</option>
-    </select>
+      <!-- Salary -->
+      <div class="field">
+        <label>Salary</label>
+        <input type="number" formControlName="salary" />
+        <small
+          *ngIf="
+            empForm.get('salary')?.invalid && empForm.get('salary')?.touched
+          "
+          class="error-text"
+        >
+          Valid salary is required
+        </small>
+      </div>
 
-    <p *ngIf="error" class="error">{{ error }}</p>
+      <!-- Joining Date -->
+      <div class="field">
+        <label>Joining Date</label>
+        <input type="date" formControlName="joining_date" />
+        <small
+          *ngIf="
+            empForm.get('joining_date')?.invalid &&
+            empForm.get('joining_date')?.touched
+          "
+          class="error-text"
+        >
+          Joining date is required
+        </small>
+      </div>
 
-    <button type="submit" [disabled]="loading">
-      {{ loading ? "Saving..." : "Add Employee" }}
-    </button>
+      <!-- Status -->
+      <div class="field">
+        <label>Status</label>
+        <select formControlName="status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <p *ngIf="error" class="alert error">{{ error }}</p>
+    <p *ngIf="success" class="alert success">{{ success }}</p>
+
+    <!-- Actions -->
+    <div class="actions">
+      <a routerLink="/employees" class="btn">Cancel</a>
+      <button type="submit" class="btn primary" [disabled]="saving">
+        {{ saving ? "Saving..." : "Save Employee" }}
+      </button>
+    </div>
   </form>
 </div>

@@ -1,117 +1,138 @@
-<div class="container form-container">
-  <div class="card">
-    <div class="card-header">
-      <h2>Edit Employee Details</h2>
-      <a routerLink="/employees" class="btn btn-secondary">Back to List</a>
+<div class="page">
+  <!-- Top bar with back link -->
+  <div class="top-bar">
+    <div class="left">
+      <a routerLink="/employees" class="btn back">← Back to List</a>
+      <h2>Edit Employee</h2>
     </div>
-
-    <!-- Loading State -->
-    <div *ngIf="loading && !empForm.dirty" class="loading-spinner">
-      Loading employee data...
-    </div>
-
-    <!-- Form -->
-    <form
-      [formGroup]="empForm"
-      (ngSubmit)="onSubmit()"
-      *ngIf="!loading || empForm.dirty"
-    >
-      <div class="grid-2">
-        <!-- Name -->
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" formControlName="name" class="form-control" />
-          <div
-            *ngIf="empForm.get('name')?.invalid && empForm.get('name')?.touched"
-            class="error-text"
-          >
-            Name is required
-          </div>
-        </div>
-
-        <!-- Email -->
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" formControlName="email" class="form-control" />
-          <div
-            *ngIf="
-              empForm.get('email')?.invalid && empForm.get('email')?.touched
-            "
-            class="error-text"
-          >
-            Valid email is required
-          </div>
-        </div>
-
-        <!-- Phone -->
-        <div class="form-group">
-          <label>Phone</label>
-          <input type="text" formControlName="phone" class="form-control" />
-        </div>
-
-        <!-- Department -->
-        <div class="form-group">
-          <label>Department</label>
-          <input
-            type="text"
-            formControlName="department"
-            class="form-control"
-          />
-        </div>
-
-        <!-- Designation -->
-        <div class="form-group">
-          <label>Designation</label>
-          <input
-            type="text"
-            formControlName="designation"
-            class="form-control"
-          />
-        </div>
-
-        <!-- Salary -->
-        <div class="form-group">
-          <label>Salary</label>
-          <input type="number" formControlName="salary" class="form-control" />
-        </div>
-
-        <!-- Joining Date -->
-        <div class="form-group">
-          <label>Joining Date</label>
-          <input
-            type="date"
-            formControlName="joining_date"
-            class="form-control"
-          />
-        </div>
-
-        <!-- Status -->
-        <div class="form-group">
-          <label>Status</label>
-          <select formControlName="status" class="form-control">
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Alerts -->
-      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
-      <div *ngIf="success" class="alert alert-success">{{ success }}</div>
-
-      <!-- Actions -->
-      <div class="form-actions">
-        <button type="button" class="btn btn-secondary" routerLink="/employees">
-          Cancel
-        </button>
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="empForm.invalid || loading"
-        >
-          {{ loading ? "Updating..." : "Update Employee" }}
-        </button>
-      </div>
-    </form>
   </div>
+
+  <!-- Loading -->
+  <p *ngIf="loading" class="info">Loading employee data...</p>
+
+  <!-- Form -->
+  <form
+    *ngIf="!loading"
+    [formGroup]="empForm"
+    (ngSubmit)="onSubmit()"
+    class="form"
+  >
+    <div class="grid">
+      <!-- Name -->
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" formControlName="name" />
+        <small
+          *ngIf="empForm.get('name')?.invalid && empForm.get('name')?.touched"
+          class="error-text"
+        >
+          Name is required
+        </small>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <label>Email</label>
+        <input type="email" formControlName="email" />
+        <small
+          *ngIf="empForm.get('email')?.invalid && empForm.get('email')?.touched"
+          class="error-text"
+        >
+          Valid email is required
+        </small>
+      </div>
+
+      <!-- Phone -->
+      <div class="field">
+        <label>Phone</label>
+        <input type="text" formControlName="phone" />
+        <small
+          *ngIf="empForm.get('phone')?.invalid && empForm.get('phone')?.touched"
+          class="error-text"
+        >
+          Phone is required
+        </small>
+      </div>
+
+      <!-- Department -->
+      <div class="field">
+        <label>Department</label>
+        <input type="text" formControlName="department" />
+        <small
+          *ngIf="
+            empForm.get('department')?.invalid &&
+            empForm.get('department')?.touched
+          "
+          class="error-text"
+        >
+          Department is required
+        </small>
+      </div>
+
+      <!-- Designation -->
+      <div class="field">
+        <label>Designation</label>
+        <input type="text" formControlName="designation" />
+        <small
+          *ngIf="
+            empForm.get('designation')?.invalid &&
+            empForm.get('designation')?.touched
+          "
+          class="error-text"
+        >
+          Designation is required
+        </small>
+      </div>
+
+      <!-- Salary -->
+      <div class="field">
+        <label>Salary</label>
+        <input type="number" formControlName="salary" />
+        <small
+          *ngIf="
+            empForm.get('salary')?.invalid && empForm.get('salary')?.touched
+          "
+          class="error-text"
+        >
+          Valid salary is required
+        </small>
+      </div>
+
+      <!-- Joining Date -->
+      <div class="field">
+        <label>Joining Date</label>
+        <input type="date" formControlName="joining_date" />
+        <small
+          *ngIf="
+            empForm.get('joining_date')?.invalid &&
+            empForm.get('joining_date')?.touched
+          "
+          class="error-text"
+        >
+          Joining date is required
+        </small>
+      </div>
+
+      <!-- Status -->
+      <div class="field">
+        <label>Status</label>
+        <select formControlName="status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <p *ngIf="error" class="alert error">{{ error }}</p>
+    <p *ngIf="success" class="alert success">{{ success }}</p>
+
+    <!-- Actions -->
+    <div class="actions">
+      <a routerLink="/employees" class="btn">Cancel</a>
+      <button type="submit" class="btn primary" [disabled]="saving">
+        {{ saving ? "Updating..." : "Update Employee" }}
+      </button>
+    </div>
+  </form>
 </div>

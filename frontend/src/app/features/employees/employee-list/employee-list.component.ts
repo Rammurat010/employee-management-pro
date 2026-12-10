@@ -1,85 +1,29 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Employee } from '../../../core/models/employee';
-import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-employee-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
-    <div class="container">
-      <div class="header-actions">
-        <h2>Employee List</h2>
-        <a *ngIf="isAdmin" routerLink="/employees/add" class="btn btn-primary"
-          >+ Add Employee</a
-        >
-      </div>
-
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Department</th>
-              <th>Designation</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let emp of employees">
-              <td>{{ emp.name }}</td>
-              <td>{{ emp.email }}</td>
-              <td>{{ emp.department }}</td>
-              <td>{{ emp.designation }}</td>
-              <td>
-                <span
-                  class="badge"
-                  [ngClass]="
-                    emp.status === 'Active' ? 'badge-active' : 'badge-inactive'
-                  "
-                >
-                  {{ emp.status }}
-                </span>
-              </td>
-              <td class="actions">
-                <a
-                  [routerLink]="['/employees/details', emp.id]"
-                  class="btn btn-secondary btn-sm"
-                  >View</a
-                >
-                <ng-container *ngIf="isAdmin">
-                  <a
-                    [routerLink]="['/employees/edit', emp.id]"
-                    class="btn btn-primary btn-sm"
-                    >Edit</a
-                  >
-                  <button
-                    (click)="deleteEmp(emp.id!)"
-                    class="btn btn-danger btn-sm"
-                  >
-                    Delete
-                  </button>
-                </ng-container>
-              </td>
-            </tr>
-            <tr *ngIf="employees.length === 0">
-              <td colspan="6" class="text-center">No employees found.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `,
-  styleUrl: './employee-list.component.css',
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './employee-list.component.html',
+  styleUrls: ['./employee-list.component.css'],
 })
 export class EmployeeListComponent implements OnInit {
   employees: Employee[] = [];
+  filteredEmployees: Employee[] = [];
   isAdmin = false;
+
+  loading = false;
+  error = '';
+
+  searchText = '';
+  department = '';
+  status = '';
 
   constructor(
     private empService: EmployeeService,
@@ -93,8 +37,36 @@ export class EmployeeListComponent implements OnInit {
   }
 
   loadEmployees() {
-    this.empService.getEmployees().subscribe((res: any) => {
-      this.employees = res.data;
+    this.loading = true;
+    this.error = '';
+    this.empService.getEmployees().subscribe({
+      next: (res: any) => {
+        this.employees = res.data ?? res ?? [];
+        this.applyFilters();
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Failed to load employees.';
+        this.loading = false;
+      },
+    });
+  }
+
+  onSearch(value: string) {
+    this.searchText = value.toLowerCase();
+    this.applyFilters();
+  }
+
+  applyFilters() {
+    const q = this.searchText;
+    this.filteredEmployees = this.employees.filter((emp) => {
+      const matchSearch =
+        !q ||
+        emp.name.toLowerCase().includes(q) ||
+        emp.email.toLowerCase().includes(q);
+      const matchDept = !this.department || emp.department === this.department;
+      const matchStatus = !this.status || emp.status === this.status;
+      return matchSearch && matchDept && matchStatus;
     });
   }
 

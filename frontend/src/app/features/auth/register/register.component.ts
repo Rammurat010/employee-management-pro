@@ -31,7 +31,7 @@ export class RegisterComponent {
       name: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      role: ['employee', Validators.required], // Defaults to employee
+      role: ['employee', Validators.required],
     });
   }
 
@@ -43,11 +43,9 @@ export class RegisterComponent {
     this.success = '';
 
     this.authService.register(this.registerForm.value).subscribe({
-      next: (res) => {
+      next: () => {
         this.success = 'Registration successful! Redirecting to login...';
-        setTimeout(() => {
-          this.router.navigate(['/login']);
-        }, 2000);
+        setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
         this.error =

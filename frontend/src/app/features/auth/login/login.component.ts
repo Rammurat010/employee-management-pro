@@ -13,45 +13,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule, CommonModule, RouterLink],
-  template: `
-    <div class="auth-container">
-      <div class="auth-card">
-        <h2>Welcome Back</h2>
-        <p class="subtitle">Sign in to your account</p>
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-          <div class="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              formControlName="email"
-              class="form-control"
-              placeholder="admin@example.com"
-            />
-          </div>
-          <div class="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              formControlName="password"
-              class="form-control"
-              placeholder="••••••••"
-            />
-          </div>
-          <div *ngIf="error" class="error-msg">{{ error }}</div>
-          <button
-            type="submit"
-            class="btn btn-primary w-100"
-            [disabled]="loginForm.invalid || loading"
-          >
-            {{ loading ? 'Signing in...' : 'Sign In' }}
-          </button>
-        </form>
-        <p class="switch-link">
-          Don't have an account? <a routerLink="/register">Register</a>
-        </p>
-      </div>
-    </div>
-  `,
+  templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
 export class LoginComponent {

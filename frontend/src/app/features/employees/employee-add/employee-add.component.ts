@@ -5,104 +5,22 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { EmployeeService } from '../../../core/services/employee.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { EmployeeService } from '../../../core/services/employee.service';
 
 @Component({
   selector: 'app-employee-add',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
-  template: `
-    <div class="container form-container">
-      <div class="card">
-        <h2>Add New Employee</h2>
-        <form [formGroup]="empForm" (ngSubmit)="onSubmit()">
-          <div class="grid-2">
-            <div class="form-group">
-              <label>Full Name</label
-              ><input type="text" formControlName="name" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Email</label
-              ><input
-                type="email"
-                formControlName="email"
-                class="form-control"
-              />
-            </div>
-            <div class="form-group">
-              <label>Phone</label
-              ><input
-                type="text"
-                formControlName="phone"
-                class="form-control"
-              />
-            </div>
-            <div class="form-group">
-              <label>Department</label
-              ><input
-                type="text"
-                formControlName="department"
-                class="form-control"
-              />
-            </div>
-            <div class="form-group">
-              <label>Designation</label
-              ><input
-                type="text"
-                formControlName="designation"
-                class="form-control"
-              />
-            </div>
-            <div class="form-group">
-              <label>Salary</label
-              ><input
-                type="number"
-                formControlName="salary"
-                class="form-control"
-              />
-            </div>
-            <div class="form-group">
-              <label>Joining Date</label
-              ><input
-                type="date"
-                formControlName="joining_date"
-                class="form-control"
-              />
-            </div>
-            <div class="form-group">
-              <label>Status</label>
-              <select formControlName="status" class="form-control">
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button
-              type="button"
-              class="btn btn-secondary"
-              routerLink="/employees"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              class="btn btn-primary"
-              [disabled]="empForm.invalid"
-            >
-              Save Employee
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  `,
-  styleUrl: './employee-add.component.css',
+  imports: [ReactiveFormsModule, CommonModule, RouterLink],
+  templateUrl: './employee-add.component.html',
+  styleUrls: ['./employee-add.component.css'],
 })
 export class EmployeeAddComponent {
   empForm: FormGroup;
+  saving = false;
+  error = '';
+  success = '';
 
   constructor(
     private fb: FormBuilder,
@@ -115,17 +33,32 @@ export class EmployeeAddComponent {
       phone: ['', Validators.required],
       department: ['', Validators.required],
       designation: ['', Validators.required],
-      salary: ['', Validators.required],
+      salary: ['', [Validators.required, Validators.min(0)]],
       joining_date: ['', Validators.required],
       status: ['Active', Validators.required],
     });
   }
 
   onSubmit() {
-    if (this.empForm.invalid) return;
+    if (this.empForm.invalid) {
+      this.empForm.markAllAsTouched();
+      return;
+    }
+
+    this.saving = true;
+    this.error = '';
+    this.success = '';
+
     this.empService.createEmployee(this.empForm.value).subscribe({
-      next: () => this.router.navigate(['/employees']),
-      error: (err) => alert(err.error?.message || 'Error creating employee'),
+      next: () => {
+        this.success = 'Employee added successfully!';
+        this.saving = false;
+        setTimeout(() => this.router.navigate(['/employees']), 1000);
+      },
+      error: (err) => {
+        this.error = err.error?.message || 'Failed to create employee';
+        this.saving = false;
+      },
     });
   }
 }
