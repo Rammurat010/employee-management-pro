@@ -1,19 +1,19 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { Employee } from '../../../core/models/employee';
 
 @Component({
   selector: 'app-employee-details',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, CurrencyPipe],
+  imports: [CommonModule, RouterLink],
   templateUrl: './employee-details.component.html',
   styleUrls: ['./employee-details.component.css'],
 })
 export class EmployeeDetailsComponent implements OnInit {
   employee: Employee | null = null;
-  loading = true;
+  loading = false;
   error = '';
 
   constructor(
@@ -21,21 +21,30 @@ export class EmployeeDetailsComponent implements OnInit {
     private empService: EmployeeService,
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    if (!id) {
-      this.error = 'Invalid Employee ID';
-      this.loading = false;
+    console.log('Employee ID from route:', id);
+
+    if (!id || isNaN(id)) {
+      this.error = 'Invalid employee id';
       return;
     }
+    this.loadEmployee(id);
+  }
+
+  loadEmployee(id: number) {
+    this.loading = true;
+    this.error = '';
 
     this.empService.getEmployee(id).subscribe({
       next: (res: any) => {
+        console.log('Employee API response:', res);
         this.employee = res.data ?? res;
         this.loading = false;
       },
       error: (err) => {
-        this.error = err.error?.message || 'Failed to load employee details';
+        console.error('Employee fetch error:', err);
+        this.error = 'Failed to load employee details.';
         this.loading = false;
       },
     });

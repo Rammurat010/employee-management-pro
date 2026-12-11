@@ -1,79 +1,101 @@
-<div class="page">
-  <div class="top-bar">
-    <div class="left">
-      <a routerLink="/dashboard" class="btn back">← Dashboard</a>
-      <h2>Employees</h2>
-    </div>
-    <a *ngIf="isAdmin" routerLink="/employees/add" class="btn primary">+ Add</a>
-  </div>
+<div class="filters">
+  <input
+    type="text"
+    placeholder="Search by name or email"
+    [ngModel]="searchText"
+    (ngModelChange)="onSearch($event)"
+  />
 
-  <!-- Filters -->
-  <div class="filters">
-    <input
-      type="text"
-      placeholder="Search name / email..."
-      (input)="onSearch($any($event.target).value)"
-    />
-    <select [(ngModel)]="department" (change)="applyFilters()">
-      <option value="">All Departments</option>
-      <option value="IT">IT</option>
-      <option value="HR">HR</option>
-      <option value="Finance">Finance</option>
-      <option value="Sales">Sales</option>
-    </select>
-    <select [(ngModel)]="status" (change)="applyFilters()">
-      <option value="">All Status</option>
-      <option value="Active">Active</option>
-      <option value="Inactive">Inactive</option>
-    </select>
-  </div>
+  <select [(ngModel)]="department" (change)="onFilterChange()">
+    <option value="">All Departments</option>
+    <option value="IT">IT</option>
+    <option value="HR">HR</option>
+    <option value="Sales">Sales</option>
+  </select>
 
-  <!-- Loading / Error -->
-  <p *ngIf="loading" class="info">Loading employees...</p>
-  <p *ngIf="error" class="error">{{ error }}</p>
+  <select [(ngModel)]="status" (change)="onFilterChange()">
+    <option value="">All Status</option>
+    <option value="Active">Active</option>
+    <option value="Inactive">Inactive</option>
+  </select>
+</div>
 
-  <!-- Table -->
-  <table *ngIf="!loading">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Department</th>
-        <th>Designation</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let emp of filteredEmployees">
-        <td>{{ emp.name }}</td>
-        <td>{{ emp.email }}</td>
-        <td>{{ emp.department }}</td>
-        <td>{{ emp.designation }}</td>
-        <td>
-          <span class="badge" [class.active]="emp.status === 'Active'">
-            {{ emp.status }}
-          </span>
-        </td>
-        <td class="actions">
-          <a [routerLink]="['/employees/details', emp.id]" class="btn small"
-            >View</a
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Department</th>
+      <th>Designation</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let emp of employees">
+      <td>{{ emp.name }}</td>
+      <td>{{ emp.email }}</td>
+      <td>{{ emp.department }}</td>
+      <td>{{ emp.designation }}</td>
+      <td>
+        <span class="badge" [ngClass]="emp.status.toLowerCase()">
+          {{ emp.status }}
+        </span>
+      </td>
+      <td class="actions">
+        <a [routerLink]="['/employees', emp.id]" class="btn-view">View</a>
+        <ng-container *ngIf="isAdmin">
+          <a [routerLink]="['/employees/edit', emp.id]" class="btn-edit"
+            >Edit</a
           >
-          <ng-container *ngIf="isAdmin">
-            <a
-              [routerLink]="['/employees/edit', emp.id]"
-              class="btn small primary"
-              >Edit</a
-            >
-            <button (click)="deleteEmp(emp.id!)" class="btn small danger">
-              Delete
-            </button>
-          </ng-container>
-        </td>
-      </tr>
-      <tr *ngIf="filteredEmployees.length === 0">
-        <td colspan="6" class="empty">No employees found.</td>
-      </tr>
-    </tbody>
-  </table>
+          <button (click)="deleteEmp(emp.id)" class="btn-delete">Delete</button>
+        </ng-container>
+      </td>
+    </tr>
+    <tr *ngIf="employees.length === 0">
+      <td colspan="6">No employees found.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="pagination-bar" *ngIf="!loading && total > 0">
+  <div class="pagination-info">
+    Showing {{ (page - 1) * limit + 1 }} &ndash;
+    {{ page * limit > total ? total : page * limit }} of {{ total }} employees
+  </div>
+
+  <div class="pagination-controls">
+    <button (click)="goToPage(1)" [disabled]="page === 1">First</button>
+    <button (click)="goToPage(page - 1)" [disabled]="page === 1">Prev</button>
+
+    <ng-container *ngFor="let p of getPageNumbers()">
+      <button
+        class="page-btn"
+        [class.active]="p === page"
+        (click)="goToPage(p)"
+      >
+        {{ p }}
+      </button>
+    </ng-container>
+
+    <button (click)="goToPage(page + 1)" [disabled]="page === totalPages">
+      Next
+    </button>
+    <button (click)="goToPage(totalPages)" [disabled]="page === totalPages">
+      Last
+    </button>
+
+    <select
+      [ngModel]="limit"
+      (ngModelChange)="onLimitChange($event)"
+      class="page-size"
+    >
+      <option *ngFor="let s of pageSizeOptions" [ngValue]="s">
+        {{ s }} / page
+      </option>
+    </select>
+  </div>
 </div>

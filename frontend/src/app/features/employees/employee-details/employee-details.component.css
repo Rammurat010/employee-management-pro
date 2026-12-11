@@ -1,149 +1,126 @@
-.page {
+/* Page background + center */
+.page-wrapper {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #eef2f7 0%, #f8fafc 100%);
+}
+
+.loading {
   padding: 20px;
-  font-family: Arial, sans-serif;
-  max-width: 900px;
-  margin: 0 auto;
+  text-align: center;
+  color: #555;
 }
 
-/* Top bar */
-.top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.top-bar .left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.top-bar h2 {
-  margin: 0;
-}
-
-/* Back button */
-.btn.back {
-  background: #f0f0f0;
-  color: #333;
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 13px;
-  border: 1px solid #ccc;
-}
-
-.btn.back:hover {
-  background: #e0e0e0;
+.error {
+  max-width: 640px;
+  margin: 20px auto;
+  padding: 12px;
+  background: #ffebee;
+  color: #d32f2f;
+  border-radius: 6px;
+  text-align: center;
 }
 
 /* Card */
-.card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 20px;
-}
-
-/* Details grid */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 12px;
-  background: #fafafa;
-  border-radius: 6px;
-  border: 1px solid #eee;
-}
-
-.label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #888;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-.value {
-  font-size: 15px;
-  color: #222;
-}
-
-/* Badge */
-.badge {
-  display: inline-block;
-  padding: 3px 10px;
+.details-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 28px 32px;
+  background: #ffffff;
   border-radius: 12px;
+  border-top: 4px solid #1976d2;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.details-card h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 22px;
+  color: #1f2937;
+}
+
+/* Each row */
+.details-card p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px dashed #eef2f7;
+  font-size: 14px;
+  color: #374151;
+}
+
+.details-card p:last-of-type {
+  border-bottom: none;
+}
+
+.details-card p strong {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+/* Status badge */
+.badge {
+  padding: 4px 12px;
+  border-radius: 999px;
   font-size: 12px;
-  background: #e0e0e0;
-  color: #333;
-  align-self: flex-start;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
 }
 
 .badge.active {
-  background: #d4edda;
-  color: #155724;
+  background: #dcfce7;
+  color: #15803d;
 }
 
-/* Alerts */
-.alert {
-  padding: 10px 12px;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.alert.error {
-  background: #fdecea;
-  color: #b71c1c;
-  border: 1px solid #f5c6cb;
-}
-
-/* Info */
-.info {
-  text-align: center;
-  color: #777;
-  padding: 20px;
-}
-
-/* Actions */
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 20px;
+.badge.inactive {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 /* Buttons */
-.btn {
-  display: inline-block;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
+.actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn-back,
+.btn-edit {
+  padding: 9px 16px;
+  border-radius: 8px;
   text-decoration: none;
-  color: #333;
-  background: #e0e0e0;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
 }
 
-.btn:hover {
-  opacity: 0.85;
+.btn-back {
+  background: #f3f4f6;
+  color: #374151;
+  border-color: #d1d5db;
 }
 
-.btn.primary {
+.btn-back:hover {
+  background: #e5e7eb;
+}
+
+.btn-edit {
   background: #1976d2;
-  color: #fff;
+  color: #ffffff;
 }
 
-/* Responsive */
-@media (max-width: 600px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+.btn-edit:hover {
+  background: #1565c0;
 }

@@ -1,70 +1,29 @@
-<div class="page">
-  <!-- Top bar with nav -->
-  <div class="top-bar">
-    <div class="left">
-      <a routerLink="/dashboard" class="btn back">← Dashboard</a>
-      <a routerLink="/employees" class="btn back">← List</a>
-      <h2>Employee Details</h2>
-    </div>
-  </div>
+<div *ngIf="loading" class="loading">Loading...</div>
 
-  <!-- Loading -->
-  <p *ngIf="loading" class="info">Loading employee details...</p>
+<div *ngIf="error" class="error">{{ error }}</div>
 
-  <!-- Error -->
-  <p *ngIf="error" class="alert error">{{ error }}</p>
+<div class="page-wrapper" *ngIf="!loading && employee">
+  <div class="details-card">
+    <h2>
+      {{ employee.name }}
+      <span class="badge" [ngClass]="employee.status.toLowerCase()">
+        {{ employee.status }}
+      </span>
+    </h2>
 
-  <!-- Details -->
-  <div *ngIf="employee" class="card">
-    <div class="grid">
-      <div class="item">
-        <span class="label">Name</span>
-        <span class="value">{{ employee.name }}</span>
-      </div>
+    <p><strong>Employee ID:</strong> {{ employee.id }}</p>
+    <p><strong>Email:</strong> {{ employee.email }}</p>
+    <p><strong>Phone:</strong> {{ employee.phone || "-" }}</p>
+    <p><strong>Department:</strong> {{ employee.department }}</p>
+    <p><strong>Designation:</strong> {{ employee.designation }}</p>
+    <p><strong>Salary:</strong> {{ employee.salary }}</p>
+    <p><strong>Joining Date:</strong> {{ employee.joining_date }}</p>
 
-      <div class="item">
-        <span class="label">Email</span>
-        <span class="value">{{ employee.email }}</span>
-      </div>
-
-      <div class="item">
-        <span class="label">Phone</span>
-        <span class="value">{{ employee.phone }}</span>
-      </div>
-
-      <div class="item">
-        <span class="label">Department</span>
-        <span class="value">{{ employee.department }}</span>
-      </div>
-
-      <div class="item">
-        <span class="label">Designation</span>
-        <span class="value">{{ employee.designation }}</span>
-      </div>
-
-      <div class="item">
-        <span class="label">Salary</span>
-        <span class="value">{{ employee.salary | currency: "INR" }}</span>
-      </div>
-
-      <div class="item">
-        <span class="label">Joining Date</span>
-        <span class="value">{{ employee.joining_date | date }}</span>
-      </div>
-
-      <div class="item">
-        <span class="label">Status</span>
-        <span class="badge" [class.active]="employee.status === 'Active'">
-          {{ employee.status }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Actions -->
     <div class="actions">
-      <a [routerLink]="['/employees/edit', employee.id]" class="btn primary">
-        Edit Employee
-      </a>
+      <a [routerLink]="['/employees']" class="btn-back">← Back</a>
+      <a [routerLink]="['/employees/edit', employee.id]" class="btn-edit"
+        >Edit</a
+      >
     </div>
   </div>
 </div>
